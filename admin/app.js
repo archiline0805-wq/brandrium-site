@@ -574,7 +574,7 @@ async function refresh(first) {
   try { S.data = await API.pull(); S.err = ''; checkNew(first); }
   catch (e) { S.err = e.message; if (e.message === 'auth') API.setConn(API.conn().ep, ''); if (!S.data || e.message === 'auth') S.data = null; }
   const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || (document.activeElement && document.activeElement.isContentEditable);
-  if (first || !typing) render();
+  if (first || (!typing && location.hash.slice(1).split('?')[0] !== 'settings')) render(); // 설정 화면은 입력 중이던 서버 주소가 지워지지 않게 다시 그리지 않는다
 }
 
 let lastRoute = '';
