@@ -299,7 +299,12 @@ details.terms summary{cursor:pointer;padding:4px 0;text-decoration:underline;tex
   .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:640px){
-  .hero-photo{aspect-ratio:4/3}
+  /* 휴대폰: 사진을 맨 위로 올리고, 제목이 사진 아래 흐린 부분에 살짝 겹친다(첫 화면에 사진과 제목이 같이 보이게) */
+  .hero-in{display:flex;flex-direction:column}
+  .hero-photo{order:-1;aspect-ratio:4/3}
+  .hero-photo.fade-y{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 56%,transparent 96%);mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 56%,transparent 96%)}
+  .hero-grid{position:relative;margin-top:-52px;padding-top:0}
+  .hero h1{text-shadow:0 2px 22px color-mix(in srgb,var(--dark) 85%,transparent),0 0 2px color-mix(in srgb,var(--dark) 60%,transparent)}
   .facts{grid-template-columns:minmax(0,1fr)}
   .facts div,.facts div+div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-left:0;border-bottom:1px solid var(--rule-d)}
   .facts dd{text-align:right;margin:0}
