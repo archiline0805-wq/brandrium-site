@@ -46,7 +46,7 @@ const prevOf = r => mk(addDays(r.from, -r.days.length), addDays(r.from, -1), '')
 console.assert(range('7').days.length === 7 && addDays('2026-12-31', 1) === '2027-01-01' && range('2026-02').days.length >= 28, 'range');
 
 /* ---------- 상태 ---------- */
-const S = { data: null, err: '', reveal: {}, sort: 'cost', adsPreview: null, gate: 'login', gateOk: '', tempPw: null };
+const S = { data: null, err: '', reveal: {}, sort: 'cost', adsPreview: null, gate: location.hash === '#boot' ? 'boot' : 'login', gateOk: '', tempPw: null };
 const isOwner = () => (API.me() || {}).role === 'owner';
 const pwValid = (pw, uid) => pw.length >= 8 && pw.length <= 64 && /[a-zA-Z]/.test(pw) && /\d/.test(pw) && pw !== uid; // 서버 pwOk_ 와 같은 규칙
 const sites = () => (S.data ? S.data.sites : []);
@@ -481,6 +481,7 @@ function vSettings() {
   const me = API.me() || {}, perm = 'Notification' in window ? Notification.permission : 'unsupported';
   return `<div class="top"><div><h1>설정</h1></div></div>
   ${API.isLive() ? `<section class="panel"><h2>내 계정</h2><p style="margin:0 0 14px">${esc(me.name)} · 아이디 <b>${esc(me.id)}</b> · ${me.role === 'owner' ? '최고 관리자(전체 업체)' : '업체 계정 · 볼 업체 ' + esc(me.sites.map(siteName).join(', ') || '없음')}</p>
+    ${me.role === 'owner' ? '<p class="hint" style="margin:-6px 0 14px">대표 비밀번호를 잊으면 어드민 주소 끝에 <b>#boot</b>를 붙여 열고, ADMIN_KEY로 다시 정해요.</p>' : ''}
     <form id="pwf"><h3 style="margin:0 0 8px;font-size:15px">비밀번호 바꾸기</h3>${pwFields('지금 비밀번호')}<div class="row"><button class="btn pri">비밀번호 바꾸기</button><button class="btn" type="button" id="slogout">로그아웃</button></div></form></section>`
   : `<section class="panel"><h2>예시 화면</h2><p class="hint" style="margin:-6px 0 12px">가상 업체로 만든 예시예요. 실제 문의는 로그인해야 보여요.</p><button class="btn pri" type="button" id="todemo">로그인 화면으로</button></section>`}
   <section class="panel"><h2>새 문의 알림</h2><p class="hint" style="margin:-6px 0 12px">이 화면을 열어 두면 ${API.isLive() ? '30초' : '8초'}마다 새 문의를 확인해 화면 오른쪽 아래에 알려요. 화면을 닫아도 메일 알림은 서버가 보냅니다.</p>
@@ -532,12 +533,12 @@ function vGate(msg) {
   const btn = { login: '로그인', signup: '가입 신청 보내기', boot: '저장하기' }[m];
   return `<div class="gate"><form class="panel" id="gatef" data-mode="${m}">${m === 'boot' ? '' : `<div class="row" role="group" aria-label="로그인 또는 가입 신청" style="margin-bottom:16px">${tab('login')}${tab('signup')}</div>`}${body}
     <p class="err" role="alert">${esc(msg || '')}</p>${S.gateOk ? `<p class="ok" role="status">${esc(S.gateOk)}</p>` : ''}
-    <div class="row"><button class="btn pri">${btn}</button>${m === 'login' ? '<button class="btn" type="button" id="gdemo">예시 화면 보기</button>' : '<button class="btn" type="button" data-gate="login">로그인으로 돌아가기</button>'}</div>
-    ${m === 'login' ? '<p style="margin:16px 0 0"><button class="linkbtn" type="button" data-gate="boot">최고 관리자 처음 설정 · 대표 비밀번호 잊음</button></p>' : ''}</form></div>`;
+    <div class="row"><button class="btn pri">${btn}</button>${m === 'login' ? '<button class="btn" type="button" id="gdemo">예시 화면 보기</button>' : '<button class="btn" type="button" data-gate="login">로그인으로 돌아가기</button>'}</div></form></div>`;
 }
 function bindGate() {
   const f = $('#gatef'), err = $('.err', f), m = f.dataset.mode;
-  $$('[data-gate]').forEach(b => b.addEventListener('click', () => { S.gate = b.dataset.gate; S.err = ''; S.gateOk = ''; render(); }));
+  const unboot = () => { if (location.hash === '#boot') history.replaceState(null, '', location.pathname + location.search); };
+  $$('[data-gate]').forEach(b => b.addEventListener('click', () => { S.gate = b.dataset.gate; if (S.gate !== 'boot') unboot(); S.err = ''; S.gateOk = ''; render(); }));
   const dm = $('#gdemo'); if (dm) dm.addEventListener('click', async () => { API.setDemo(true); S.err = ''; S.gateOk = ''; await refresh(true); });
   f.addEventListener('submit', async e => {
     e.preventDefault();
@@ -554,7 +555,7 @@ function bindGate() {
       if (m === 'login') { await API.login(d.uid, d.pw); S.err = ''; S.gateOk = ''; await refresh(true); return; }
       if (m === 'signup') await API.signup({ uid: d.uid, pw: d.pw, name: d.name, phone: d.phone, brand: d.brand, hp: d.hp });
       else await API.bootstrap({ key: d.key, uid: d.uid, pw: d.pw, name: d.name });
-      S.gate = 'login'; S.gateOk = m === 'signup' ? '가입 신청을 보냈어요. 승인되면 로그인할 수 있어요.' : '저장했어요. 방금 정한 아이디로 로그인하세요.'; render();
+      S.gate = 'login'; unboot(); S.gateOk = m === 'signup' ? '가입 신청을 보냈어요. 승인되면 로그인할 수 있어요.' : '저장했어요. 방금 정한 아이디로 로그인하세요.'; render();
     } catch (x) { err.textContent = errMsg(x); btn.disabled = false; }
   });
 }
@@ -688,6 +689,7 @@ let lastRoute = '';
 window.addEventListener('hashchange', () => {
   const r = location.hash.slice(1).split('?')[0];
   if (r !== lastRoute) S.tempPw = null; // 임시 비밀번호는 메뉴를 떠나면 지운다
+  if (r === 'boot' && API.needsLogin()) S.gate = 'boot';
   render();
   if (r !== lastRoute) { lastRoute = r; $('#main').focus({ preventScroll: true }); window.scrollTo(0, 0); }
 });
