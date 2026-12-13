@@ -1,5 +1,6 @@
 /* 어드민 데이터 연결.
-   - 실제 모드(기본): 아래 SERVER(구글 앱스 스크립트)에서 읽고 쓴다. 비밀번호를 넣기 전엔 로그인 화면만 보인다.
+   - 실제 모드(기본): 아래 SERVER(구글 앱스 스크립트)에서 읽고 쓴다. 아이디·비밀번호로 로그인하기 전엔 로그인 화면만 보인다.
+     로그인 표(토큰)와 내 정보는 sessionStorage 에만 둔다(창을 닫으면 지워짐).
    - 예시 모드: 로그인 화면의 '예시 데이터로 보기'를 누르면(이 창을 닫을 때까지) 브라우저 안에 가상 업체 3곳의 예시 데이터를 만들어 쓴다.
      같은 브라우저에서 t.js 가 붙은 페이지(시안 등)에 남긴 방문·문의는 'yj_demo_inbox' 로 들어와 합쳐진다. */
 const API = (() => {
@@ -38,15 +39,17 @@ const API = (() => {
 
   /* ---------- 실제 모드 ---------- */
   const SERVER = 'https://script.google.com/macros/s/AKfycbwMH25zxMPfCee-ihvxvfSJadl7ax9w0LQVM45x92gpTD-hn07Op95IHHl4w7Oa7Vh88Q/exec'; // 회사 사이트 t.js 의 EP와 같은 값(build-company.sh가 검사)
-  const conn = () => ({ ep: SS.get('yj_demo') === '1' ? '' : LS.get('yj_ep') || SERVER, key: SS.get('yj_key') || '' });
+  const conn = () => ({ ep: SS.get('yj_demo') === '1' ? '' : LS.get('yj_ep') || SERVER, tok: SS.get('yj_tok') || '' });
+  const setSession = (tok, me) => { SS.set('yj_tok', tok); SS.set('yj_me', me ? JSON.stringify(me) : ''); };
+  const myInfo = () => { try { return JSON.parse(SS.get('yj_me') || 'null'); } catch (_) { return null; } };
   async function call(op, rest) {
-    const { ep, key } = conn();
+    const { ep, tok } = conn();
     let j;
     try {
-      const r = await fetch(ep, { method: 'POST', body: JSON.stringify({ a: 'admin', key, op, ...rest }) });
+      const r = await fetch(ep, { method: 'POST', body: JSON.stringify({ a: 'admin', tok, op, ...rest }) });
       j = await r.json();
     } catch (_) { throw new Error('network'); }
-    if (!j.ok) throw new Error(j.error || 'server');
+    if (!j.ok) { if (j.error === 'auth' || j.error === 'temp') setSession('', null); throw new Error(j.error || 'server'); } // 로그인이 풀렸으면 로그인 화면으로
     return j;
   }
 
@@ -175,22 +178,33 @@ const API = (() => {
       save(db);
       return { added: ok.length, skipped: rows.length - ok.length };
     },
-    async addRank(r) { const db = load(); db.ranks.push({ d: r.d, site: r.s, kw: r.kw, where: r.where, rank: r.rank }); save(db); }
+    async addRank(r) { const db = load(); db.ranks.push({ d: r.d, site: r.s, kw: r.kw, where: r.where, rank: r.rank }); save(db); },
+    async setUser() { throw new Error('demo'); },
+    async resetPw() { throw new Error('demo'); }
   };
 
   const live = {
-    async pull() { return (await call('pull')).data; },
+    async pull() { const j = await call('pull'); SS.set('yj_me', JSON.stringify(j.me)); return j.data; },
     async setLead(id, patch) { await call('setLead', { id, patch }); },
     async saveSite(site) { await call('saveSite', { site }); },
     async importAds(rows) { return call('importAds', { rows }); },
-    async addRank(r) { await call('addRank', { r }); }
+    async addRank(r) { await call('addRank', { r }); },
+    async setUser(user) { await call('setUser', { user }); },
+    async resetPw(id) { return (await call('resetPw', { id })).temp; }
   };
 
   const isLive = () => !!conn().ep;
   const impl = () => (isLive() ? live : demo);
   return {
-    isLive, needsKey: () => isLive() && !conn().key, conn, SERVER,
-    setConn(ep, key) { if (ep) { LS.set('yj_ep', ep); SS.set('yj_demo', ''); } else SS.set('yj_demo', '1'); if (key !== undefined) SS.set('yj_key', key); },
+    isLive, needsLogin: () => isLive() && !conn().tok, conn, SERVER,
+    me: () => (isLive() ? myInfo() : { id: 'demo', name: '예시', role: 'owner', sites: [] }),
+    setDemo(on) { SS.set('yj_demo', on ? '1' : ''); },
+    async login(uid, pw) { const j = await call('login', { uid, pw }); setSession(j.tok, j.me); return j.me; },
+    signup: f => call('signup', f),
+    bootstrap: f => call('bootstrap', f),
+    async changePw(old, pw) { await call('changePw', { old, pw }); const m = myInfo(); if (m) { m.temp = false; SS.set('yj_me', JSON.stringify(m)); } },
+    async logout() { try { await call('logout'); } catch (_) { /* 이미 풀렸어도 이 창에서는 지운다 */ } setSession('', null); },
+    setUser: u => impl().setUser(u), resetPw: id => impl().resetPw(id),
     resetDemo() { LS.del(DB); LS.del(INBOX); },
     pull: () => impl().pull(), setLead: (i, p) => impl().setLead(i, p), saveSite: s => impl().saveSite(s),
     importAds: r => impl().importAds(r), addRank: r => impl().addRank(r),

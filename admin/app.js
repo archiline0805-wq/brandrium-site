@@ -46,7 +46,9 @@ const prevOf = r => mk(addDays(r.from, -r.days.length), addDays(r.from, -1), '')
 console.assert(range('7').days.length === 7 && addDays('2026-12-31', 1) === '2027-01-01' && range('2026-02').days.length >= 28, 'range');
 
 /* ---------- 상태 ---------- */
-const S = { data: null, err: '', reveal: {}, sort: 'cost', adsPreview: null };
+const S = { data: null, err: '', reveal: {}, sort: 'cost', adsPreview: null, gate: 'login', gateOk: '', tempPw: null };
+const isOwner = () => (API.me() || {}).role === 'owner';
+const pwValid = (pw, uid) => pw.length >= 8 && pw.length <= 64 && /[a-zA-Z]/.test(pw) && /\d/.test(pw) && pw !== uid; // 서버 pwOk_ 와 같은 규칙
 const sites = () => (S.data ? S.data.sites : []);
 const siteName = id => (id === '_agency' ? '회사 사이트' : (sites().find(s => s.id === id) || {}).name || id);
 const allIds = () => sites().map(s => s.id);
@@ -98,8 +100,10 @@ function alerts() {
   const ret = S.data.retention || 365;
   const soon = L.filter(l => l.name !== '(파기)' && !['contract', 'open'].includes(l.status) && l.ts < now - (ret - 30) * D).length;
   if (soon) out.push(['info', `30일 안에 개인정보가 자동으로 지워질 문의가 ${soon}건 있어요 (보관 ${ret}일).`, '#leads?status=all', '문의함']);
+  const pend = (S.data.users || []).filter(u => u.status === 'pending').length;
+  if (pend) out.push(['info', `가입 신청 ${pend}건이 승인을 기다려요.`, '#users', '계정 보기']);
   const rank = { bad: 0, warn: 1, info: 2 };
-  return out.sort((a, b) => rank[a[0]] - rank[b[0]]);
+  return out.filter(a => isOwner() || !/^#(sites|agency|users)/.test(a[2])).sort((a, b) => rank[a[0]] - rank[b[0]]);
 }
 const ICON = { bad: '!', warn: '!', info: 'i' };
 const alertItem = ([lv, msg, href, act]) => `<li class="alert ${lv}"><span class="ic" aria-hidden="true">${ICON[lv]}</span><p><span class="sr">${lv === 'bad' ? '긴급' : lv === 'warn' ? '주의' : '안내'}: </span>${esc(msg)}<a href="${esc(href)}">${esc(act)}</a></p></li>`;
@@ -331,14 +335,14 @@ function vExposure() {
     <section class="panel"><h2>검색 순위 기록</h2><div class="tw"><table><thead><tr><th>키워드</th><th>위치</th><th class="n">최근</th><th class="n">지난번</th><th>기록일</th></tr></thead><tbody>
       ${Object.values(latest).map(a => { const [c, b] = a; const ch = b && c.rank && b.rank ? b.rank - c.rank : 0; return `<tr><td>${esc(c.kw)}${site === 'all' ? ` <span class="muted">${esc(siteName(c.site))}</span>` : ''}</td><td>${WHERE[c.where] || ''}</td><td class="n"><b>${c.rank || '-'}위</b> ${ch ? `<small class="${ch > 0 ? 'up' : 'down'}">${ch > 0 ? '▲' + ch : '▼' + -ch}</small>` : ''}</td><td class="n">${b ? (b.rank || '-') + '위' : '-'}</td><td class="muted">${md(c.d)}</td></tr>`; }).join('') || '<tr><td colspan="5" class="muted">아직 기록이 없어요.</td></tr>'}
     </tbody></table></div>
-    <form id="rankf" class="form no-print" style="margin-top:14px"><label class="f">날짜<input type="date" name="d" value="${today()}" required></label><label class="f">업체${siteSelect('s', site, false)}</label><label class="f">키워드<input type="text" name="kw" maxlength="60" required></label><label class="f">위치<select name="where">${Object.entries(WHERE).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label><label class="f">순위<input type="number" name="rank" min="1" max="1000" required></label><div class="row" style="align-items:flex-end"><button class="btn pri">순위 기록</button></div></form><p class="err" id="rankerr" role="alert"></p></section>
-    <section class="panel no-print"><h2>광고 보고서 붙여 넣기</h2><p class="hint" style="margin:-6px 0 10px">네이버 광고 보고서를 엑셀로 열어 표를 통째로 복사해 붙여 넣으세요. 첫 줄에 '키워드, 노출수, 클릭수, 총비용' 같은 제목이 있어야 해요.</p>
+    ${isOwner() ? `<form id="rankf" class="form no-print" style="margin-top:14px"><label class="f">날짜<input type="date" name="d" value="${today()}" required></label><label class="f">업체${siteSelect('s', site, false)}</label><label class="f">키워드<input type="text" name="kw" maxlength="60" required></label><label class="f">위치<select name="where">${Object.entries(WHERE).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label><label class="f">순위<input type="number" name="rank" min="1" max="1000" required></label><div class="row" style="align-items:flex-end"><button class="btn pri">순위 기록</button></div></form><p class="err" id="rankerr" role="alert"></p>` : ''}</section>
+    ${isOwner() ? `<section class="panel no-print"><h2>광고 보고서 붙여 넣기</h2><p class="hint" style="margin:-6px 0 10px">네이버 광고 보고서를 엑셀로 열어 표를 통째로 복사해 붙여 넣으세요. 첫 줄에 '키워드, 노출수, 클릭수, 총비용' 같은 제목이 있어야 해요.</p>
       <form id="adsf"><div class="form"><label class="f">업체${siteSelect('s', site, false)}</label><label class="f">날짜 칸이 없을 때 쓸 날짜<input type="date" name="d" value="${addDays(today(), -1)}"></label></div>
       <label class="f" style="margin-top:10px">보고서 내용<textarea name="txt" placeholder="일별	키워드	노출수	클릭수	총비용(VAT포함,원)	평균노출순위"></textarea></label>
       <div class="row" style="margin-top:8px"><button class="btn" type="submit">미리 보기</button>${S.adsPreview ? `<button class="btn pri" type="button" id="adsgo">${S.adsPreview.length}줄 가져오기</button>` : ''}</div></form>
       <p class="err" id="adserr" role="alert"></p>
       ${S.adsPreview ? `<div class="tw"><table><thead><tr><th>날짜</th><th>키워드</th><th class="n">노출</th><th class="n">클릭</th><th class="n">비용</th><th class="n">순위</th></tr></thead><tbody>${S.adsPreview.slice(0, 6).map(a => `<tr><td>${esc(a.d)}</td><td>${esc(a.kw)}</td><td class="n">${fmt(a.imp)}</td><td class="n">${fmt(a.clk)}</td><td class="n">${won(a.cost)}</td><td class="n">${a.rank === '' ? '-' : esc(a.rank)}</td></tr>`).join('')}</tbody></table></div>${S.adsPreview.length > 6 ? `<p class="hint">그 밖에 ${S.adsPreview.length - 6}줄</p>` : ''}` : ''}
-    </section>
+    </section>` : ''}
   </div>`;
 }
 // 붙여 넣은 표 읽기: 탭 또는 쉼표, 큰따옴표 칸 지원
@@ -364,6 +368,7 @@ console.assert(parseAds('일별\t키워드\t노출수\t클릭수\t총비용(VAT�
 console.assert(parseAds('키워드,노출수,클릭수,총비용\n"a,b",10,1,"1,000"', 'x', '2026-12-02')[0].cost === 1000, 'parseAds csv');
 function bindExposure() {
   $$('[data-sort]').forEach(b => b.addEventListener('click', () => { S.sort = b.dataset.sort; render(); }));
+  if (!isOwner()) return; // 아래 입력 칸은 대표 화면에만 있다
   const af = $('#adsf');
   af.addEventListener('submit', e => {
     e.preventDefault(); const d = new FormData(af);
@@ -473,12 +478,11 @@ function bindReport() {
 
 /* ---------- 설정 ---------- */
 function vSettings() {
-  const c = API.conn(), perm = 'Notification' in window ? Notification.permission : 'unsupported';
+  const me = API.me() || {}, perm = 'Notification' in window ? Notification.permission : 'unsupported';
   return `<div class="top"><div><h1>설정</h1></div></div>
-  <form class="panel" id="connf"><h2>서버 연결</h2><p class="hint" style="margin:-6px 0 12px">지금: <b>${API.isLive() ? '실제 서버' : '예시 데이터'}</b>. 서버 주소와 비밀번호는 구글 앱스 스크립트 설치 후 받습니다(서버/설치방법.md).</p>
-    <div class="form"><label class="f">서버 주소<input type="url" name="ep" value="${esc(c.ep || API.SERVER)}" placeholder="https://script.google.com/macros/s/…/exec"></label><label class="f">어드민 비밀번호<input type="password" name="key" autocomplete="current-password"></label></div>
-    <p class="err" id="connerr" role="alert"></p>
-    <div class="row"><button class="btn pri" type="submit">연결 시험하고 저장</button>${API.isLive() ? '<button class="btn" type="button" id="todemo">예시 데이터로 돌아가기</button>' : ''}</div></form>
+  ${API.isLive() ? `<section class="panel"><h2>내 계정</h2><p style="margin:0 0 14px">${esc(me.name)} · 아이디 <b>${esc(me.id)}</b> · ${me.role === 'owner' ? '최고 관리자(전체 업체)' : '업체 계정 · 볼 업체 ' + esc(me.sites.map(siteName).join(', ') || '없음')}</p>
+    <form id="pwf"><h3 style="margin:0 0 8px;font-size:15px">비밀번호 바꾸기</h3>${pwFields('지금 비밀번호')}<div class="row"><button class="btn pri">비밀번호 바꾸기</button><button class="btn" type="button" id="slogout">로그아웃</button></div></form></section>`
+  : `<section class="panel"><h2>예시 화면</h2><p class="hint" style="margin:-6px 0 12px">가상 업체로 만든 예시예요. 실제 문의는 로그인해야 보여요.</p><button class="btn pri" type="button" id="todemo">로그인 화면으로</button></section>`}
   <section class="panel"><h2>새 문의 알림</h2><p class="hint" style="margin:-6px 0 12px">이 화면을 열어 두면 ${API.isLive() ? '30초' : '8초'}마다 새 문의를 확인해 화면 오른쪽 아래에 알려요. 화면을 닫아도 메일 알림은 서버가 보냅니다.</p>
     <div class="row"><button class="btn" type="button" id="perm" ${perm !== 'default' ? 'disabled' : ''}>${perm === 'granted' ? '브라우저 알림 켜짐' : perm === 'denied' ? '브라우저 알림이 막혀 있어요 (브라우저 설정에서 허용)' : perm === 'unsupported' ? '이 브라우저는 알림을 지원하지 않아요' : '브라우저 알림 켜기'}</button>
     <label class="row"><input type="checkbox" id="sound" ${LS.get('yj_sound') === '1' ? 'checked' : ''}> 알림 소리</label><button class="btn" type="button" id="testnoti">알림 시험</button></div></section>
@@ -486,33 +490,126 @@ function vSettings() {
   ${API.isLive() ? '' : `<section class="panel"><h2>예시 데이터</h2><p class="hint" style="margin:-6px 0 12px">가상 업체 3곳(솥담·잔뜩커피·바삭연구소)의 기록입니다. 시안 페이지에서 남긴 문의도 여기에 들어와요.</p><button class="btn" type="button" id="reseed">예시 데이터 처음부터 다시 만들기</button></section>`}`;
 }
 function bindSettings() {
-  const f = $('#connf');
-  f.addEventListener('submit', async e => {
-    e.preventDefault(); const d = new FormData(f), ep = d.get('ep').trim(), key = d.get('key');
-    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(ep)) { $('#connerr').textContent = '서버 주소는 https://script.google.com/macros/s/…/exec 모양이어야 해요.'; return; }
-    if (key.length < 12) { $('#connerr').textContent = '비밀번호는 12자 이상이에요.'; return; }
-    const old = API.conn();
-    API.setConn(ep, key);
-    try { await API.pull(); toast('서버에 연결했어요', '이제 실제 문의가 보여요.'); LS.del && LS.del('yj_seen'); await refresh(true); go('home'); }
-    catch (err) { API.setConn(old.ep, old.key); $('#connerr').textContent = errMsg(err); }
-  });
-  const td = $('#todemo'); if (td) td.addEventListener('click', async () => { API.setConn('', ''); await refresh(true); render(); });
+  const pf = $('#pwf'); if (pf) bindPw(pf, () => toast('비밀번호를 바꿨어요', '다음 로그인부터 새 비밀번호를 쓰세요.'));
+  const so = $('#slogout'); if (so) so.addEventListener('click', logout);
+  const td = $('#todemo'); if (td) td.addEventListener('click', async () => { API.setDemo(false); await refresh(true); });
   const p = $('#perm'); if (p) p.addEventListener('click', () => Notification.requestPermission().then(render));
   $('#sound').addEventListener('change', e => LS.set('yj_sound', e.target.checked ? '1' : '0'));
   $('#testnoti').addEventListener('click', () => notify({ id: 'test', site: allIds()[0] || '', name: '홍길동', src: 'ad', kw: '시험 알림' }));
-  const rs = $('#reseed'); if (rs) rs.addEventListener('click', async () => { if (!confirm('예시 데이터를 지우고 새로 만들까요? 시안에서 남긴 시험 문의도 지워집니다.')) return; API.resetDemo(); LS.set('yj_seen', '[]'); await refresh(true); toast('예시 데이터를 새로 만들었어요', ''); });
+  const rs = $('#reseed'); if (rs) rs.addEventListener('click', async () => { if (!confirm('예시 데이터를 지우고 새로 만들까요? 시안에서 남긴 시험 문의도 지워집니다.')) return; API.resetDemo(); LS.set(seenKey(), '[]'); await refresh(true); toast('예시 데이터를 새로 만들었어요', ''); });
 }
 
-/* ---------- 로그인 (실제 서버, 비밀번호가 없을 때) ---------- */
+/* ---------- 로그인·가입 신청·최고 관리자 설정 ---------- */
+const PW_HINT = '<small class="muted">8자 이상, 영문과 숫자를 함께</small>';
+const uidField = auto => `<label class="f">아이디<input type="text" name="uid" autocomplete="username" required maxlength="20" autocapitalize="none" spellcheck="false">${auto ? '<small class="muted">영문 소문자·숫자·_ 로 4~20자</small>' : ''}</label>`;
+const newPwFields = label => `<label class="f">${label}<input type="password" name="pw" autocomplete="new-password" required minlength="8" maxlength="64">${PW_HINT}</label>
+  <label class="f">${label} 확인<input type="password" name="pw2" autocomplete="new-password" required></label>`;
+const pwFields = oldLabel => `<div class="form1"><label class="f">${oldLabel}<input type="password" name="old" autocomplete="current-password" required></label>${newPwFields('새 비밀번호')}</div><p class="err" role="alert"></p>`;
+function bindPw(f, done) {
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); const d = Object.fromEntries(new FormData(f)), err = $('.err', f);
+    if (!pwValid(d.pw, (API.me() || {}).id)) { err.textContent = ERR.pw; return; }
+    if (d.pw !== d.pw2) { err.textContent = '새 비밀번호 확인이 달라요.'; return; }
+    if (d.pw === d.old) { err.textContent = '지금 비밀번호와 다른 비밀번호를 정해 주세요.'; return; }
+    try { await API.changePw(d.old, d.pw); f.reset(); err.textContent = ''; done(); } catch (x) { err.textContent = errMsg(x); }
+  });
+}
+async function logout() { await API.logout(); S.data = null; S.gate = 'login'; S.gateOk = ''; S.err = ''; render(); }
+
 function vGate(msg) {
-  return `<div class="gate"><form class="panel" id="gatef"><h1 style="margin-bottom:6px">어드민 로그인</h1><p class="hint" style="margin:0 0 14px">서버에 연결된 어드민이에요. 비밀번호는 이 창을 닫으면 지워집니다.</p>
-  <label class="f">비밀번호<input type="password" name="key" autocomplete="current-password" required></label><p class="err" role="alert">${esc(msg || '')}</p>
-  <div class="row"><button class="btn pri">들어가기</button><button class="btn" type="button" id="gdemo">예시 데이터로 보기</button></div></form></div>`;
+  const m = S.gate, tab = k => `<button class="btn sm" type="button" data-gate="${k}" aria-pressed="${m === k}">${k === 'login' ? '로그인' : '가입 신청'}</button>`;
+  const body = m === 'signup' ? `<h1>가입 신청</h1><p class="hint">업체 대표님용이에요. 신청하면 담당자가 확인하고 승인해 드려요. 승인 전에는 로그인할 수 없어요.</p>
+    <div class="form1">${uidField(true)}${newPwFields('비밀번호')}
+    <label class="f">이름<input type="text" name="name" autocomplete="name" required maxlength="30"></label>
+    <label class="f">연락처<input type="tel" name="phone" autocomplete="tel" required placeholder="010-0000-0000"></label>
+    <label class="f">브랜드<input type="text" name="brand" autocomplete="organization" required maxlength="40"></label>
+    <input type="text" name="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"></div>`
+    : m === 'boot' ? `<h1>최고 관리자 설정</h1><p class="hint">처음 한 번 대표 계정을 만들 때, 또는 대표 비밀번호를 잊었을 때 다시 정하는 곳이에요. ADMIN_KEY는 구글 앱스 스크립트의 프로젝트 설정 → 스크립트 속성에 있어요.</p>
+    <div class="form1"><label class="f">ADMIN_KEY<input type="password" name="key" autocomplete="off" required></label>${uidField(true)}${newPwFields('새 비밀번호')}
+    <label class="f">이름<input type="text" name="name" maxlength="30" placeholder="대표"></label></div>`
+    : `<h1>어드민 로그인</h1><p class="hint">로그인은 이 창을 닫으면 풀려요.</p>
+    <div class="form1">${uidField(false)}<label class="f">비밀번호<input type="password" name="pw" autocomplete="current-password" required maxlength="64"></label></div>`;
+  const btn = { login: '로그인', signup: '가입 신청 보내기', boot: '저장하기' }[m];
+  return `<div class="gate"><form class="panel" id="gatef" data-mode="${m}">${m === 'boot' ? '' : `<div class="row" role="group" aria-label="로그인 또는 가입 신청" style="margin-bottom:16px">${tab('login')}${tab('signup')}</div>`}${body}
+    <p class="err" role="alert">${esc(msg || '')}</p>${S.gateOk ? `<p class="ok" role="status">${esc(S.gateOk)}</p>` : ''}
+    <div class="row"><button class="btn pri">${btn}</button>${m === 'login' ? '<button class="btn" type="button" id="gdemo">예시 화면 보기</button>' : '<button class="btn" type="button" data-gate="login">로그인으로 돌아가기</button>'}</div>
+    ${m === 'login' ? '<p style="margin:16px 0 0"><button class="linkbtn" type="button" data-gate="boot">최고 관리자 처음 설정 · 대표 비밀번호 잊음</button></p>' : ''}</form></div>`;
 }
 function bindGate() {
-  const f = $('#gatef');
-  f.addEventListener('submit', async e => { e.preventDefault(); API.setConn(API.conn().ep, new FormData(f).get('key')); await refresh(true); });
-  $('#gdemo').addEventListener('click', async () => { API.setConn('', ''); await refresh(true); });
+  const f = $('#gatef'), err = $('.err', f), m = f.dataset.mode;
+  $$('[data-gate]').forEach(b => b.addEventListener('click', () => { S.gate = b.dataset.gate; S.err = ''; S.gateOk = ''; render(); }));
+  const dm = $('#gdemo'); if (dm) dm.addEventListener('click', async () => { API.setDemo(true); S.err = ''; S.gateOk = ''; await refresh(true); });
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f)), btn = $('button.pri', f);
+    d.uid = String(d.uid || '').trim().toLowerCase();
+    if (m !== 'login') {
+      if (!/^[a-z0-9_]{4,20}$/.test(d.uid)) { err.textContent = ERR.uid; return; }
+      if (!pwValid(d.pw, d.uid)) { err.textContent = ERR.pw; return; }
+      if (d.pw !== d.pw2) { err.textContent = '비밀번호 확인이 달라요.'; return; }
+    }
+    if (m === 'signup' && !/^0\d{8,10}$/.test(d.phone.replace(/\D/g, ''))) { err.textContent = '연락처를 확인해 주세요.'; return; }
+    btn.disabled = true; err.textContent = '';
+    try {
+      if (m === 'login') { await API.login(d.uid, d.pw); S.err = ''; S.gateOk = ''; await refresh(true); return; }
+      if (m === 'signup') await API.signup({ uid: d.uid, pw: d.pw, name: d.name, phone: d.phone, brand: d.brand, hp: d.hp });
+      else await API.bootstrap({ key: d.key, uid: d.uid, pw: d.pw, name: d.name });
+      S.gate = 'login'; S.gateOk = m === 'signup' ? '가입 신청을 보냈어요. 승인되면 로그인할 수 있어요.' : '저장했어요. 방금 정한 아이디로 로그인하세요.'; render();
+    } catch (x) { err.textContent = errMsg(x); btn.disabled = false; }
+  });
+}
+// 임시 비밀번호로 들어왔을 때: 새 비밀번호를 정해야 다른 화면이 열린다
+function vTemp() {
+  return `<div class="gate"><form class="panel" id="tempf"><h1>새 비밀번호 정하기</h1><p class="hint">임시 비밀번호로 로그인했어요. 앞으로 쓸 비밀번호를 정해 주세요.</p>
+  ${pwFields('임시 비밀번호')}<div class="row"><button class="btn pri">저장하고 시작하기</button><button class="btn" type="button" id="tlogout">로그아웃</button></div></form></div>`;
+}
+function bindTemp() {
+  bindPw($('#tempf'), () => { toast('새 비밀번호를 저장했어요', ''); refresh(true); });
+  $('#tlogout').addEventListener('click', logout);
+}
+
+/* ---------- 계정 (최고 관리자만) ---------- */
+const USER_ST = { pending: '승인 대기', active: '사용 중', blocked: '정지' };
+function vUsers() {
+  const U = S.data.users || [], id = qs().get('id'), u = U.find(x => x.id === id), order = { pending: 0, active: 1, blocked: 2 };
+  const list = U.slice().sort((a, b) => (order[a.status] ?? 3) - (order[b.status] ?? 3) || b.created - a.created);
+  return `<div class="top"><div><h1>계정</h1><p class="hint">업체 대표님이 어드민 첫 화면에서 가입 신청을 하면 '승인 대기'로 들어와요. 승인하면서 볼 업체를 골라 주세요.</p></div></div>
+  <section class="panel"><div class="tw"><table><thead><tr><th>상태</th><th>아이디</th><th>이름</th><th>브랜드</th><th>연락처</th><th>볼 업체</th><th>가입일</th><th>최근 로그인</th></tr></thead><tbody>
+  ${list.map(x => `<tr class="click ${x.id === id ? 'sel' : ''}" data-href="#users?id=${esc(x.id)}" tabindex="0"><td><span class="pill ${x.status === 'pending' ? 'new' : ''}">${USER_ST[x.status] || esc(x.status)}</span></td><td><b>${esc(x.id)}</b>${x.role === 'owner' ? ' <span class="pill">최고 관리자</span>' : ''}</td><td>${esc(x.name)}</td><td>${esc(x.brand || '-')}</td><td>${esc(maskTel(x.phone))}</td><td>${x.role === 'owner' ? '전체' : esc(x.sites.map(siteName).join(', ') || '-')}</td><td class="muted">${x.created ? md(kday(x.created)) : '-'}</td><td class="muted">${x.lastLogin ? when(x.lastLogin) : '-'}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">아직 계정이 없어요.</td></tr>'}
+  </tbody></table></div></section>
+  ${u ? userForm(u) : ''}`;
+}
+function userForm(u) {
+  const mine = u.id === (API.me() || {}).id, pend = u.status === 'pending';
+  return `<form class="panel" id="userf"><h2>${esc(u.name)} <span class="muted">${esc(u.id)}</span></h2>
+  <p class="hint" style="margin:-6px 0 12px">연락처 ${esc(telFmt(u.phone) || '-')} · 브랜드 ${esc(u.brand || '-')} · 가입 ${u.created ? esc(fullTime(u.created)) : '-'}${u.temp ? ' · 임시 비밀번호 상태' : ''}</p>
+  <div class="form">
+    <label class="f">상태<select name="status" ${mine ? 'disabled' : ''}>${Object.entries(USER_ST).map(([k, v]) => `<option value="${k}" ${u.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <label class="f">권한<select name="role" ${mine ? 'disabled' : ''}><option value="client" ${u.role === 'client' ? 'selected' : ''}>업체 계정 (고른 업체만)</option><option value="owner" ${u.role === 'owner' ? 'selected' : ''}>최고 관리자 (전체)</option></select></label>
+    <label class="f">메모<input type="text" name="memo" maxlength="500" value="${esc(u.memo)}"></label>
+  </div>
+  ${u.role === 'owner' ? '' : `<fieldset class="sites"><legend>볼 업체</legend>${sites().map(s => `<label class="row"><input type="checkbox" name="sites" value="${esc(s.id)}" ${u.sites.includes(s.id) ? 'checked' : ''}> ${esc(s.name)}</label>`).join('') || '<p class="muted">먼저 업체 메뉴에서 업체를 등록하세요.</p>'}</fieldset>`}
+  <p class="err" id="usererr" role="alert"></p>
+  ${S.tempPw && S.tempPw.id === u.id ? `<p class="ok" role="status">임시 비밀번호: <b>${esc(S.tempPw.t)}</b><br>이 메뉴를 떠나면 다시 볼 수 없어요. 업체 대표님께 전해 주세요. 로그인하면 새 비밀번호를 정하게 돼요.</p>` : ''}
+  <div class="row">${pend ? '<button class="btn pri" name="approve" value="1">승인하기</button><button class="btn">저장만</button>' : '<button class="btn pri">저장</button>'}${mine ? '' : '<button class="btn" type="button" id="resetpw">임시 비밀번호 만들기</button>'}</div></form>`;
+}
+function bindUsers() {
+  const f = $('#userf'); if (!f) return;
+  const id = qs().get('id');
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const d = new FormData(f), approve = !!(e.submitter && e.submitter.name === 'approve');
+    const user = { id, sites: d.getAll('sites'), memo: d.get('memo') };
+    if (d.has('status')) user.status = approve ? 'active' : d.get('status'); // 내 계정은 칸이 잠겨 있어 보내지 않는다
+    if (d.has('role')) user.role = d.get('role');
+    if (user.role === 'client' && user.status === 'active' && !user.sites.length) { $('#usererr').textContent = '업체 계정은 볼 업체를 하나 이상 골라 주세요.'; return; }
+    try { await API.setUser(user); toast(approve ? '승인했어요' : '저장했어요', id); await refresh(); } catch (x) { $('#usererr').textContent = errMsg(x); }
+  });
+  const rp = $('#resetpw');
+  if (rp) rp.addEventListener('click', async () => {
+    if (!confirm('임시 비밀번호를 새로 만들까요? 지금 쓰는 비밀번호는 바로 못 쓰게 돼요.')) return;
+    try { S.tempPw = { id, t: await API.resetPw(id) }; await refresh(); } catch (x) { $('#usererr').textContent = errMsg(x); }
+  });
 }
 
 /* ---------- 새 문의 알림 ---------- */
@@ -534,32 +631,41 @@ function notify(l) {
   beep();
   if ('Notification' in window && Notification.permission === 'granted' && document.hidden) { try { new Notification(title, { body, tag: l.id }); } catch (_) { /* 모바일 일부는 막힘 */ } }
 }
+const seenKey = () => 'yj_seen:' + (API.isLive() ? (API.me() || {}).id : 'demo'); // 계정·예시 화면마다 따로 센다(바꿔 들어갈 때 알림이 쏟아지지 않게)
 function checkNew(first) {
   let seen;
-  try { seen = new Set(JSON.parse(LS.get('yj_seen') || 'null') || []); } catch (_) { seen = new Set(); }
+  try { seen = new Set(JSON.parse(LS.get(seenKey()) || 'null') || []); } catch (_) { seen = new Set(); }
   const ids = S.data.leads.map(l => l.id);
-  if (first && !seen.size) { LS.set('yj_seen', JSON.stringify(ids.slice(0, 3000))); return; }
+  if (first && !seen.size) { LS.set(seenKey(), JSON.stringify(ids.slice(0, 3000))); return; }
   const fresh = S.data.leads.filter(l => !seen.has(l.id));
   fresh.slice(0, 3).forEach(notify);
   if (fresh.length > 3) toast(`새 문의 ${fresh.length - 3}건 더`, '문의함에서 확인하세요.', '#leads?status=new');
-  if (fresh.length) LS.set('yj_seen', JSON.stringify([...fresh.map(l => l.id), ...seen].slice(0, 3000)));
+  if (fresh.length) LS.set(seenKey(), JSON.stringify([...fresh.map(l => l.id), ...seen].slice(0, 3000)));
 }
 
 /* ---------- 틀·이동 ---------- */
-const ERR = { auth: '비밀번호가 맞지 않아요.', locked: '비밀번호를 10번 틀려 10분 동안 잠겼어요.', network: '서버에 닿지 않아요. 주소와 인터넷 연결을 확인하세요.', id: '사이트 ID를 확인하세요.', server: '서버에서 오류가 났어요. 잠시 후 다시 해 보세요.', none: '문의를 찾지 못했어요. 새로고침해 보세요.' };
+const ERR = { login: '아이디나 비밀번호가 맞지 않아요.', auth: '로그인이 풀렸어요. 다시 로그인해 주세요.', temp: '임시 비밀번호 상태예요. 다시 로그인해서 새 비밀번호를 정해 주세요.', locked: '여러 번 틀려 잠시 잠겼어요. 15분 뒤 다시 해 보세요.', pending: '아직 승인 전이에요. 승인되면 로그인할 수 있어요.', blocked: '사용이 멈춘 계정이에요. 담당자에게 문의해 주세요.', taken: '이미 있는 아이디예요. 다른 아이디를 써 주세요.', uid: '아이디는 영문 소문자·숫자·_ 로 4~20자예요.', pw: '비밀번호는 8자 이상, 영문과 숫자를 함께 써 주세요. 아이디와 같으면 안 돼요.', oldpw: '지금 비밀번호가 맞지 않아요.', key: 'ADMIN_KEY가 맞지 않아요.', owner: '이미 최고 관리자가 있어요. 그 아이디로만 비밀번호를 다시 정할 수 있어요.', perm: '이 기능은 최고 관리자만 쓸 수 있어요.', self: '내 계정은 정지하거나 업체 권한으로 바꿀 수 없어요.', rate: '잠시 후 다시 해 주세요.', invalid: '입력한 값을 확인해 주세요.', demo: '예시 화면에서는 할 수 없어요.', network: '서버에 닿지 않아요. 인터넷 연결을 확인하세요.', id: '사이트 ID를 확인하세요.', server: '서버에서 오류가 났어요. 잠시 후 다시 해 보세요.', none: '찾지 못했어요. 새로고침해 보세요.' };
 const errMsg = e => ERR[e && e.message] || '처리하지 못했어요 (' + esc(e && e.message) + ')';
-const ROUTES = { home: ['현황', vHome], leads: ['문의함', () => vLeads(false)], traffic: ['유입', vTraffic], exposure: ['노출', vExposure], sites: ['업체', vSites], report: ['월간 리포트', vReport], agency: ['광고 수주 문의', () => vLeads(true)], settings: ['설정', vSettings] };
-const BIND = { leads: () => bindLeads(false), agency: () => bindLeads(true), exposure: bindExposure, sites: bindSites, report: bindReport, settings: bindSettings };
+const ROUTES = { home: ['현황', vHome], leads: ['문의함', () => vLeads(false)], traffic: ['유입', vTraffic], exposure: ['노출', vExposure], sites: ['업체', vSites], report: ['월간 리포트', vReport], agency: ['광고 수주 문의', () => vLeads(true)], users: ['계정', vUsers], settings: ['설정', vSettings] };
+const CLIENT_ROUTES = ['home', 'leads', 'traffic', 'exposure', 'report', 'settings']; // 업체 계정이 보는 메뉴
+const canSee = k => (k !== 'users' || API.isLive()) && (isOwner() || CLIENT_ROUTES.includes(k));
+const BIND = { leads: () => bindLeads(false), agency: () => bindLeads(true), exposure: bindExposure, sites: bindSites, report: bindReport, users: bindUsers, settings: bindSettings };
 
 function render() {
-  const main = $('#main');
+  const main = $('#main'), me = API.me();
   $('#demo').hidden = API.isLive();
-  $('#mode').innerHTML = API.needsKey() ? '<b>로그인 필요</b>비밀번호를 넣으면 실제 문의가 보여요' : API.isLive() ? '<b>실제 서버 연결됨</b>새 문의를 30초마다 확인해요' : '<b>예시 데이터</b>가상 업체 3곳 기록이에요';
-  if (API.needsKey() || !S.data) { $('#nav').innerHTML = ''; main.innerHTML = vGate(S.err ? errMsg({ message: S.err }) : ''); bindGate(); return; }
-  const route = (location.hash.slice(1).split('?')[0] || 'home');
-  const [title, view] = ROUTES[route] || ROUTES.home;
-  const cnt = { leads: S.data.leads.filter(l => l.site !== '_agency' && l.status === 'new').length, agency: S.data.leads.filter(l => l.site === '_agency' && l.status === 'new').length };
-  $('#nav').innerHTML = Object.entries(ROUTES).map(([k, [t]]) => `<a href="#${k}" ${k === (ROUTES[route] ? route : 'home') ? 'aria-current="page"' : ''}>${t}${cnt[k] ? `<span class="cnt" aria-label="새 문의 ${cnt[k]}건">${cnt[k]}</span>` : ''}</a>`).join('');
+  $('#mode').innerHTML = API.needsLogin() ? '<b>로그인 필요</b>아이디로 로그인하면 실제 문의가 보여요'
+    : API.isLive() ? `<b>${esc(me ? me.name : '')}</b>${me && me.role === 'owner' ? '최고 관리자' : '업체 계정'} · <button class="linkbtn" type="button" id="logout">로그아웃</button>`
+    : '<b>예시 데이터</b>가상 업체 3곳 기록이에요';
+  const lo = $('#logout'); if (lo) lo.addEventListener('click', logout);
+  if (API.needsLogin()) { $('#nav').innerHTML = ''; main.innerHTML = vGate(S.err ? errMsg({ message: S.err }) : ''); bindGate(); return; }
+  if (me && me.temp) { $('#nav').innerHTML = ''; main.innerHTML = vTemp(); bindTemp(); return; }
+  if (!S.data) { $('#nav').innerHTML = ''; main.innerHTML = `<div class="gate"><section class="panel"><h1>불러오지 못했어요</h1><p class="err" role="alert">${errMsg({ message: S.err })}</p><button class="btn pri" type="button" id="retry">다시 시도</button></section></div>`; $('#retry').addEventListener('click', () => refresh(true)); return; }
+  let route = location.hash.slice(1).split('?')[0] || 'home';
+  if (!ROUTES[route] || !canSee(route)) route = 'home';
+  const [title, view] = ROUTES[route];
+  const cnt = { leads: S.data.leads.filter(l => l.site !== '_agency' && l.status === 'new').length, agency: S.data.leads.filter(l => l.site === '_agency' && l.status === 'new').length, users: (S.data.users || []).filter(u => u.status === 'pending').length };
+  $('#nav').innerHTML = Object.entries(ROUTES).filter(([k]) => canSee(k)).map(([k, [t]]) => `<a href="#${k}" ${k === route ? 'aria-current="page"' : ''}>${t}${cnt[k] ? `<span class="cnt" aria-label="${k === 'users' ? '승인 대기' : '새 문의'} ${cnt[k]}건">${cnt[k]}</span>` : ''}</a>`).join('');
   pending.length = 0;
   main.innerHTML = view();
   pending.forEach(f => f());
@@ -571,9 +677,9 @@ function render() {
 }
 
 async function refresh(first) {
-  if (API.needsKey()) { S.data = null; render(); return; } // 빈 비밀번호로 서버에 물으면 틀린 횟수가 쌓여 대표도 10분 잠긴다
+  if (API.needsLogin() || (API.me() || {}).temp) { S.data = null; render(); return; } // 로그인 전·임시 비밀번호 상태에서는 서버에 묻지 않는다
   try { S.data = await API.pull(); S.err = ''; checkNew(first); }
-  catch (e) { S.err = e.message; if (e.message === 'auth') API.setConn(API.conn().ep, ''); if (!S.data || e.message === 'auth') S.data = null; }
+  catch (e) { S.err = e.message; if (!S.data || ['auth', 'temp'].includes(e.message)) S.data = null; }
   const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || (document.activeElement && document.activeElement.isContentEditable);
   if (first || (!typing && location.hash.slice(1).split('?')[0] !== 'settings')) render(); // 설정 화면은 입력 중이던 서버 주소가 지워지지 않게 다시 그리지 않는다
 }
@@ -581,12 +687,14 @@ async function refresh(first) {
 let lastRoute = '';
 window.addEventListener('hashchange', () => {
   const r = location.hash.slice(1).split('?')[0];
+  if (r !== lastRoute) S.tempPw = null; // 임시 비밀번호는 메뉴를 떠나면 지운다
   render();
   if (r !== lastRoute) { lastRoute = r; $('#main').focus({ preventScroll: true }); window.scrollTo(0, 0); }
 });
 let rt;
 window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const a = document.activeElement; if (!(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) render(); }, 200); });
-setInterval(() => { if (!document.hidden && !API.needsKey()) refresh(); }, API.isLive() ? 30000 : 8000);
+setInterval(() => { if (!document.hidden && !API.needsLogin()) refresh(); }, API.isLive() ? 30000 : 8000);
 lastRoute = location.hash.slice(1).split('?')[0];
+$('#exitdemo').addEventListener('click', e => { e.preventDefault(); API.setDemo(false); refresh(true); });
 refresh(true);
 })();

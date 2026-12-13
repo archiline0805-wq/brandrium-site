@@ -66,7 +66,7 @@ h2{font-size:17px;margin:0 0 12px;font-weight:750;letter-spacing:-.01em}
 .btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .btn.sm{padding:4px 9px;font-size:13px}
 .btn[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-select,input[type=text],input[type=date],input[type=number],input[type=url],input[type=password],input[type=email],textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-height:36px}
+select,input[type=text],input[type=date],input[type=number],input[type=url],input[type=password],input[type=email],input[type=tel],textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-height:36px}
 textarea{width:100%;min-height:90px;resize:vertical}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub);font-weight:600}
 label.f input,label.f select,label.f textarea{color:var(--ink);font-weight:400;font-size:14.5px}
@@ -143,7 +143,14 @@ tbody tr.sel{background:var(--brand-soft)}
 @keyframes pop{from{transform:translateY(16px) scale(.96);opacity:0}}
 
 /* 로그인 */
-.gate{max-width:420px;margin:12vh auto;padding:0 16px}
+.gate{max-width:420px;margin:10vh auto;padding:0 16px}
+.form1{display:grid;gap:12px}
+.gate h1{margin-bottom:6px}.gate .hint{margin:0 0 16px}
+.ok{color:var(--good);background:var(--good-bg);font-size:13.5px;padding:8px 10px;border-radius:8px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px}
+.linkbtn{background:none;border:0;padding:0;color:var(--brand);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+fieldset.sites{border:1px solid var(--line);border-radius:8px;margin:14px 0 0;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 18px}
+fieldset.sites legend{font-size:13px;color:var(--sub);font-weight:600;padding:0 4px}
 
 /* 리포트 인쇄 */
 .report h1{font-size:30px}
@@ -172,7 +179,7 @@ tbody tr.sel{background:var(--brand-soft)}
 </style>
 </head>
 <body>
-<div id="demo" class="demo" hidden>가상 업체로 만든 예시 화면이에요. 실제 문의는 <a href="#settings">설정</a>에서 비밀번호를 넣으면 보여요.</div>
+<div id="demo" class="demo" hidden>가상 업체로 만든 예시 화면이에요. 실제 문의는 <a href="#" id="exitdemo">로그인</a>하면 보여요.</div>
 <div class="app">
   <aside class="side">
     <a class="logo" href="#home" aria-label="브랜드리움 어드민 처음으로">
