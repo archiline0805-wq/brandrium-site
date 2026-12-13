@@ -112,8 +112,9 @@ h3{font-size:clamp(19px,1.7vw,22px);line-height:1.4;letter-spacing:-.02em;font-w
 
 /* 작업 예시 */
 .chead{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px clamp(36px,7vw,120px);align-items:end}
-.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,5vw,80px);margin-top:clamp(48px,6vw,80px);border-top:1px solid var(--ink);padding-top:clamp(36px,4vw,56px)}
-.case{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:28px;align-items:end}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(52px,6vw,84px) clamp(28px,4vw,64px);margin-top:clamp(48px,6vw,80px);border-top:1px solid var(--ink);padding-top:clamp(36px,4vw,56px)}
+.case{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;align-content:start}
+.case .phone{width:min(100%,214px)}
 .phone{display:block;border:8px solid var(--ink);border-radius:30px;overflow:hidden;aspect-ratio:390/844;background:var(--ink);box-shadow:0 40px 70px -40px rgb(15 58 64 / .55);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .phone:hover{transform:translateY(-6px)}
 .phone img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
@@ -281,6 +282,7 @@ legend small{font:400 14px var(--sans);color:var(--ink2)}
   .result{position:static}
   .steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:48px}
   .mock{margin-top:28px}
+  .cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:760px){
   .menu,.hd .btn{display:none}
@@ -290,6 +292,7 @@ legend small{font:400 14px var(--sans);color:var(--ink2)}
   .dock{display:flex}
   .cgrid{grid-template-columns:minmax(0,1fr)}
   .case{grid-template-columns:132px minmax(0,1fr);gap:20px;align-items:center}
+  .case .phone{width:auto}
   .phone{border-width:5px;border-radius:18px}
   .q{grid-template-columns:minmax(0,1fr)}
   .yn{padding-left:calc(1.5em + 12px)}
@@ -360,11 +363,11 @@ legend small{font:400 14px var(--sans);color:var(--ink2)}
   <div class="wrap">
     <div class="chead">
       <h2 id="h-cases">업종에 맞게<br>설계합니다.</h2>
-      <p class="lead">가상의 한식 브랜드와 커피 브랜드로 만든 예시입니다. 분위기는 업종을 따르고, 창업비용표와 매출 근거는 빠뜨리지 않습니다.</p>
+      <p class="lead">가상의 브랜드 여섯 개로 만든 예시입니다. 업종마다 색과 글꼴, 그림이 다릅니다. 창업비용표와 매출 근거는 모두 들어 있습니다.</p>
     </div>
     <div class="cgrid">
       <article class="case">
-        <a class="phone" data-work="sotdam" href="#" target="_blank" rel="noopener" aria-label="솥담 예시 페이지 새 창으로 열기"><img src="img/work-sotdam.jpg" width="390" height="844" loading="lazy" alt="솥담 예시 페이지의 휴대폰 첫 화면. 어두운 바탕에 '솥밥 한 그릇으로 여는 10평 한식 가게' 제목과 가맹점 수, 연평균 매출, 개설비용이 보입니다."></a>
+        <a class="phone" data-work="sotdam" href="#" target="_blank" rel="noopener" aria-label="솥담 예시 페이지 새 창으로 열기"><img src="img/work-sotdam.jpg" width="390" height="844" loading="lazy" alt="솥담 예시 페이지의 휴대폰 첫 화면. 어두운 바탕에 '갓 지은 솥밥, 10평 한식당' 제목과 가맹점 수, 연평균 매출, 개설비용이 보입니다."></a>
         <div>
           <h3>솥담 <small>한식 솥밥, 10평 매장</small></h3>
           <p>평수를 고르면 개설비용이 항목별로 계산됩니다.</p>
@@ -372,11 +375,43 @@ legend small{font:400 14px var(--sans);color:var(--ink2)}
         </div>
       </article>
       <article class="case">
-        <a class="phone" data-work="janttuk" href="#" target="_blank" rel="noopener" aria-label="잔뜩커피 예시 페이지 새 창으로 열기"><img src="img/work-janttuk.jpg" width="390" height="844" loading="lazy" alt="잔뜩커피 예시 페이지의 휴대폰 첫 화면. 버건디 바탕에 '큰 컵 커피로 여는 8평 테이크아웃 매장' 제목과 가맹점 수, 연평균 매출, 개설비용이 보입니다."></a>
+        <a class="phone" data-work="janttuk" href="#" target="_blank" rel="noopener" aria-label="잔뜩커피 예시 페이지 새 창으로 열기"><img src="img/work-janttuk.jpg" width="390" height="844" loading="lazy" alt="잔뜩커피 예시 페이지의 휴대폰 첫 화면. 버건디 바탕에 '출근길 첫 잔을 8평에서 팝니다.' 제목과 가맹점 수, 연평균 매출, 개설비용이 보입니다."></a>
         <div>
           <h3>잔뜩커피 <small>저가커피, 8평 테이크아웃</small></h3>
           <p>겨울 매출처럼 창업자가 망설이는 질문에 먼저 답합니다.</p>
           <a class="tlink" data-work="janttuk" href="#" target="_blank" rel="noopener">예시 페이지 열기</a>
+        </div>
+      </article>
+      <article class="case">
+        <a class="phone" data-work="goyo" href="#" target="_blank" rel="noopener" aria-label="고요서재 예시 페이지 새 창으로 열기"><img src="img/work-goyo.jpg" width="390" height="844" loading="lazy" alt="고요서재 예시 페이지의 휴대폰 첫 화면. 짙은 숲색 바탕에 '직원 없이 여는 스터디카페' 제목과 가맹점 수, 연평균 매출, 개설비용이 보입니다."></a>
+        <div>
+          <h3>고요서재 <small>무인 스터디카페, 80석</small></h3>
+          <p>점주가 하루에 하는 일과 매달 드는 돈을 감추지 않습니다.</p>
+          <a class="tlink" data-work="goyo" href="#" target="_blank" rel="noopener">예시 페이지 열기</a>
+        </div>
+      </article>
+      <article class="case">
+        <a class="phone" data-work="danjeong" href="#" target="_blank" rel="noopener" aria-label="단정헤어 예시 페이지 새 창으로 열기"><img src="img/work-danjeong.jpg" width="390" height="844" loading="lazy" alt="단정헤어 예시 페이지의 휴대폰 첫 화면. 자두빛 바탕에 '좋은 디자이너가 오래 남는 미용실' 제목과 가맹점 수, 연평균 매출, 개설비용이 보입니다."></a>
+        <div>
+          <h3>단정헤어 <small>미용실, 25평</small></h3>
+          <p>디자이너 구하기와 미용사 면허 질문에 먼저 답합니다.</p>
+          <a class="tlink" data-work="danjeong" href="#" target="_blank" rel="noopener">예시 페이지 열기</a>
+        </div>
+      </article>
+      <article class="case">
+        <a class="phone" data-work="yunseul" href="#" target="_blank" rel="noopener" aria-label="윤슬디테일링 예시 페이지 새 창으로 열기"><img src="img/work-yunseul.jpg" width="390" height="844" loading="lazy" alt="윤슬디테일링 예시 페이지의 휴대폰 첫 화면. 흑연색 바탕에 '차 한 대에 네 시간을 씁니다.' 제목과 가맹점 수, 연평균 매출, 개설비용이 보입니다."></a>
+        <div>
+          <h3>윤슬디테일링 <small>디테일링 세차, 2베이</small></h3>
+          <p>건물 조건과 4주 기술 교육을 계약 전에 밝힙니다.</p>
+          <a class="tlink" data-work="yunseul" href="#" target="_blank" rel="noopener">예시 페이지 열기</a>
+        </div>
+      </article>
+      <article class="case">
+        <a class="phone" data-work="deungjan" href="#" target="_blank" rel="noopener" aria-label="등잔 예시 페이지 새 창으로 열기"><img src="img/work-deungjan.jpg" width="390" height="844" loading="lazy" alt="등잔 예시 페이지의 휴대폰 첫 화면. 밤 남색 바탕에 '저녁 여섯 시에 불을 켜는 선술집' 제목과 가맹점 수, 연평균 매출, 개설비용이 보입니다."></a>
+        <div>
+          <h3>등잔 <small>꼬치구이 선술집, 12평</small></h3>
+          <p>영업 시간과 운영 인원을 숫자로 먼저 보여 줍니다.</p>
+          <a class="tlink" data-work="deungjan" href="#" target="_blank" rel="noopener">예시 페이지 열기</a>
         </div>
       </article>
     </div>
@@ -555,7 +590,10 @@ legend small{font:400 14px var(--sans);color:var(--ink2)}
 // 회사 정보: 여기 한 곳만 바꾼다
 const C = { phone: '0503-7153-4492', reply: '영업일 1일' };
 // 작업 예시 주소. 링크(아티팩트)로 올릴 때는 tools/build-company.sh 가 work/... 로 바꾼다
-const WORK = { sotdam: 'work/sotdam/index.html', janttuk: 'work/janttuk/index.html' };
+const WORK = {
+  sotdam: 'work/sotdam/index.html', janttuk: 'work/janttuk/index.html', goyo: 'work/goyo/index.html',
+  danjeong: 'work/danjeong/index.html', yunseul: 'work/yunseul/index.html', deungjan: 'work/deungjan/index.html'
+};
 const CONSENT = 'agency-2026-12c'; // 동의문을 바꾸면 버전도 바꾼다
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
