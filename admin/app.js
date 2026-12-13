@@ -391,11 +391,13 @@ function bindExposure() {
 }
 
 /* ---------- 업체 ---------- */
+// monthlyFee는 이름만 옛것(시트 열 위치·서버와 맞춤), 뜻은 페이지 제작비
+const opened = id => (S.data ? S.data.leads : []).filter(l => l.site === id && l.status === 'open').length;
 function vSites() {
   const id = qs().get('id'), s = id === 'new' ? { id: '', status: 'pilot', checks: {} } : sites().find(x => x.id === id);
   return `<div class="top"><div><h1>업체</h1><p class="hint">관리 중인 가맹 사이트와 법규 점검표예요.</p></div><a class="btn pri" href="#sites?id=new">업체 추가</a></div>
-  <section class="panel"><div class="tw"><table><thead><tr><th>브랜드</th><th>업종</th><th>상태</th><th>계약 시작</th><th class="n">월 운영비</th><th>점검표</th><th>정보공개서 확인</th></tr></thead><tbody>
-  ${sites().map(x => { const done = CHECKS.filter(([k]) => (x.checks || {})[k]).length; return `<tr class="click ${x.id === id ? 'sel' : ''}" data-href="#sites?id=${esc(x.id)}" tabindex="0"><td><b>${esc(x.name)}</b> <span class="muted">${esc(x.id)}</span></td><td>${esc(x.industry)}</td><td><span class="pill">${SITE_ST[x.status] || ''}</span></td><td>${esc(x.contractStart || '-')}</td><td class="n">${x.monthlyFee ? won(x.monthlyFee) : '-'}</td><td>${done === CHECKS.length ? '<span class="pill contract">완료</span>' : `<span class="tag">${done}/${CHECKS.length}</span>`}</td><td>${esc(x.disclosureChecked || '없음')}</td></tr>`; }).join('')}
+  <section class="panel"><div class="tw"><table><thead><tr><th>브랜드</th><th>업종</th><th>상태</th><th>계약 시작</th><th class="n">제작비</th><th class="n" title="문의 중 '가맹점 오픈'까지 간 건수. 새 가맹점마다 광고 계약을 맺습니다.">새 가맹점</th><th>점검표</th><th>정보공개서 확인</th></tr></thead><tbody>
+  ${sites().map(x => { const done = CHECKS.filter(([k]) => (x.checks || {})[k]).length; return `<tr class="click ${x.id === id ? 'sel' : ''}" data-href="#sites?id=${esc(x.id)}" tabindex="0"><td><b>${esc(x.name)}</b> <span class="muted">${esc(x.id)}</span></td><td>${esc(x.industry)}</td><td><span class="pill">${SITE_ST[x.status] || ''}</span></td><td>${esc(x.contractStart || '-')}</td><td class="n">${x.monthlyFee ? won(x.monthlyFee) : '-'}</td><td class="n">${opened(x.id) || '-'}</td><td>${done === CHECKS.length ? '<span class="pill contract">완료</span>' : `<span class="tag">${done}/${CHECKS.length}</span>`}</td><td>${esc(x.disclosureChecked || '없음')}</td></tr>`; }).join('')}
   </tbody></table></div></section>
   ${s ? siteForm(s, id === 'new') : ''}`;
 }
@@ -414,7 +416,7 @@ function siteForm(s, isNew) {
     <label class="f">정보공개서 등록번호<input type="text" name="disclosureNo" value="${v('disclosureNo')}" maxlength="30"></label>
     <label class="f">정보공개서 확인일<input type="date" name="disclosureChecked" value="${v('disclosureChecked')}"></label>
     <label class="f">계약 시작일<input type="date" name="contractStart" value="${v('contractStart')}"></label>
-    <label class="f">월 운영비 (원)<input type="number" name="monthlyFee" value="${v('monthlyFee')}" min="0" step="10000"></label>
+    <label class="f">제작비 (원, 한 번)<input type="number" name="monthlyFee" value="${v('monthlyFee')}" min="0" step="10000"></label>
     <label class="f">상태<select name="status">${Object.entries(SITE_ST).map(([k, t]) => `<option value="${k}" ${s.status === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
   </div>
   <fieldset style="border:0;padding:0;margin:18px 0 0"><legend><h2 style="margin:0 0 4px">법규 점검표</h2><span class="hint">한 날짜를 적으면 완료로 봅니다. 정보공개서는 공정위 가맹사업거래 사이트에서 직접 조회하세요.</span></legend>

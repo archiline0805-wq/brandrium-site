@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>브랜드리움 | 가맹모집 페이지 제작과 문의 연결</title>
 <meta name="claude:search" content="가맹점 1~20곳 프랜차이즈 본사를 위한 가맹모집 페이지 제작 회사의 소개 사이트입니다. 가는 선으로 그린 가게 거리에 불이 하나씩 켜지는 첫 화면, 한식·저가커피 가맹 안내 페이지 예시 두 개, 매주 보고하는 여섯 가지 숫자, 광고에 쓰지 않는 말, 예·아니오로 답하는 10문항 가맹 페이지 점검표, 비용 구조, 자주 묻는 질문, 3단계 무료 진단 신청서가 있습니다. 흰 바탕에 깊은 청록과 아쿠아색을 쓴 차분한 고급 대행사 홈페이지입니다.">
-<meta name="description" content="가맹점 1~20곳 본사를 위한 가맹모집 페이지 제작. 창업비용을 먼저 보여 주는 페이지, 네이버 검색광고 세팅, 문의 알림과 기록, 신규 가맹점 광고 지원.">
+<meta name="description" content="가맹점 1~20곳 프랜차이즈 본사를 위한 가맹모집 페이지 제작. 창업비용을 먼저 보여 주는 페이지, 네이버 검색광고 세팅, 문의 알림과 기록, 신규 가맹점 광고 지원.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0f3a40">
-<!-- 카톡·문자 공유 미리보기. 카톡은 전체 주소만 읽는다. 도메인을 바꾸면 og:url·og:image 두 줄을 새 주소로 바꾼다.
+<!-- 카톡·문자 공유 미리보기. 카톡은 전체 주소만 읽는다. 도메인을 바꾸면 og:url·og:image·canonical·회사 정보(ld+json)의 주소를 새 주소로 바꾼다(사이트맵·robots.txt는 build-company.sh가 canonical에서 만든다).
      카톡은 같은 그림 주소의 썸네일을 오래 기억한다 → 그림을 바꾸면 파일 이름도 바꾼다(og.png → og-2 → og-3 → og-4.png, 원본 tools/og-2.html) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="브랜드리움">
@@ -21,6 +21,9 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
+<!-- 검색 등록(네이버 서치어드바이저·구글 서치 콘솔): 대표 주소와 회사 정보. 소유확인 태그는 등록할 때 여기에 붙인다 -->
+<link rel="canonical" href="https://archiline0805-wq.github.io/brandrium-site/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"브랜드리움","legalName":"아키라인","url":"https://archiline0805-wq.github.io/brandrium-site/","logo":"https://archiline0805-wq.github.io/brandrium-site/apple-touch-icon.png","description":"가맹점 1~20곳 프랜차이즈 본사를 위한 가맹모집 페이지 제작"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.min.css">
@@ -507,7 +510,7 @@ legend small{font:400 14px var(--sans);color:var(--ink2)}
     <div>
       <h2>비용</h2>
       <ul class="price">
-        <li><b>페이지 제작비</b><em>한 번</em><span>가맹모집 페이지와 개인정보 처리방침, 관리 화면 연결까지 포함합니다.</span></li>
+        <li><b>페이지 제작비</b><em>한 번</em><span>가맹모집 페이지와 개인정보 처리방침, 관리 화면 연결, 네이버·구글 검색 등록까지 포함합니다.</span></li>
         <li><b>신규 가맹점 광고 지원</b><em>광고비 지원</em><span>전 지점 광고 계약으로 새 가맹점마다 정상가보다 낮은 광고비에 진행합니다.</span></li>
       </ul>
       <p class="fine">금액은 무료 진단 뒤 견적서로 안내합니다.</p>
