@@ -1,6 +1,6 @@
 /* 어드민 데이터 연결.
-   - 실제 모드: 설정에 서버 주소(구글 앱스 스크립트)를 넣으면 그곳에서 읽고 쓴다.
-   - 예시 모드: 서버 주소가 없으면 브라우저 안에 가상 업체 3곳의 예시 데이터를 만들어 쓴다.
+   - 실제 모드(기본): 아래 SERVER(구글 앱스 스크립트)에서 읽고 쓴다. 비밀번호를 넣기 전엔 로그인 화면만 보인다.
+   - 예시 모드: 로그인 화면의 '예시 데이터로 보기'를 누르면(이 창을 닫을 때까지) 브라우저 안에 가상 업체 3곳의 예시 데이터를 만들어 쓴다.
      같은 브라우저에서 t.js 가 붙은 페이지(시안 등)에 남긴 방문·문의는 'yj_demo_inbox' 로 들어와 합쳐진다. */
 const API = (() => {
   const mem = {};
@@ -37,7 +37,8 @@ const API = (() => {
   }
 
   /* ---------- 실제 모드 ---------- */
-  const conn = () => ({ ep: LS.get('yj_ep') || '', key: SS.get('yj_key') || '' });
+  const SERVER = 'https://script.google.com/macros/s/AKfycbwMH25zxMPfCee-ihvxvfSJadl7ax9w0LQVM45x92gpTD-hn07Op95IHHl4w7Oa7Vh88Q/exec'; // 회사 사이트 t.js 의 EP와 같은 값(build-company.sh가 검사)
+  const conn = () => ({ ep: SS.get('yj_demo') === '1' ? '' : LS.get('yj_ep') || SERVER, key: SS.get('yj_key') || '' });
   async function call(op, rest) {
     const { ep, key } = conn();
     let j;
@@ -188,8 +189,8 @@ const API = (() => {
   const isLive = () => !!conn().ep;
   const impl = () => (isLive() ? live : demo);
   return {
-    isLive, needsKey: () => isLive() && !conn().key, conn,
-    setConn(ep, key) { if (ep) LS.set('yj_ep', ep); else LS.del('yj_ep'); if (key !== undefined) SS.set('yj_key', key); },
+    isLive, needsKey: () => isLive() && !conn().key, conn, SERVER,
+    setConn(ep, key) { if (ep) { LS.set('yj_ep', ep); SS.set('yj_demo', ''); } else SS.set('yj_demo', '1'); if (key !== undefined) SS.set('yj_key', key); },
     resetDemo() { LS.del(DB); LS.del(INBOX); },
     pull: () => impl().pull(), setLead: (i, p) => impl().setLead(i, p), saveSite: s => impl().saveSite(s),
     importAds: r => impl().importAds(r), addRank: r => impl().addRank(r),

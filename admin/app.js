@@ -476,7 +476,7 @@ function vSettings() {
   const c = API.conn(), perm = 'Notification' in window ? Notification.permission : 'unsupported';
   return `<div class="top"><div><h1>설정</h1></div></div>
   <form class="panel" id="connf"><h2>서버 연결</h2><p class="hint" style="margin:-6px 0 12px">지금: <b>${API.isLive() ? '실제 서버' : '예시 데이터'}</b>. 서버 주소와 비밀번호는 구글 앱스 스크립트 설치 후 받습니다(서버/설치방법.md).</p>
-    <div class="form"><label class="f">서버 주소<input type="url" name="ep" value="${esc(c.ep)}" placeholder="https://script.google.com/macros/s/…/exec"></label><label class="f">어드민 비밀번호<input type="password" name="key" autocomplete="current-password"></label></div>
+    <div class="form"><label class="f">서버 주소<input type="url" name="ep" value="${esc(c.ep || API.SERVER)}" placeholder="https://script.google.com/macros/s/…/exec"></label><label class="f">어드민 비밀번호<input type="password" name="key" autocomplete="current-password"></label></div>
     <p class="err" id="connerr" role="alert"></p>
     <div class="row"><button class="btn pri" type="submit">연결 시험하고 저장</button>${API.isLive() ? '<button class="btn" type="button" id="todemo">예시 데이터로 돌아가기</button>' : ''}</div></form>
   <section class="panel"><h2>새 문의 알림</h2><p class="hint" style="margin:-6px 0 12px">이 화면을 열어 두면 ${API.isLive() ? '30초' : '8초'}마다 새 문의를 확인해 화면 오른쪽 아래에 알려요. 화면을 닫아도 메일 알림은 서버가 보냅니다.</p>
@@ -554,7 +554,7 @@ const BIND = { leads: () => bindLeads(false), agency: () => bindLeads(true), exp
 function render() {
   const main = $('#main');
   $('#demo').hidden = API.isLive();
-  $('#mode').innerHTML = API.isLive() ? '<b>실제 서버 연결됨</b>새 문의를 30초마다 확인해요' : '<b>예시 데이터</b>가상 업체 3곳 기록이에요';
+  $('#mode').innerHTML = API.needsKey() ? '<b>로그인 필요</b>비밀번호를 넣으면 실제 문의가 보여요' : API.isLive() ? '<b>실제 서버 연결됨</b>새 문의를 30초마다 확인해요' : '<b>예시 데이터</b>가상 업체 3곳 기록이에요';
   if (API.needsKey() || !S.data) { $('#nav').innerHTML = ''; main.innerHTML = vGate(S.err ? errMsg({ message: S.err }) : ''); bindGate(); return; }
   const route = (location.hash.slice(1).split('?')[0] || 'home');
   const [title, view] = ROUTES[route] || ROUTES.home;
@@ -571,6 +571,7 @@ function render() {
 }
 
 async function refresh(first) {
+  if (API.needsKey()) { S.data = null; render(); return; } // 빈 비밀번호로 서버에 물으면 틀린 횟수가 쌓여 대표도 10분 잠긴다
   try { S.data = await API.pull(); S.err = ''; checkNew(first); }
   catch (e) { S.err = e.message; if (e.message === 'auth') API.setConn(API.conn().ep, ''); if (!S.data || e.message === 'auth') S.data = null; }
   const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || (document.activeElement && document.activeElement.isContentEditable);
