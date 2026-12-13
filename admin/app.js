@@ -488,7 +488,7 @@ function vSettings() {
     <div class="row"><button class="btn" type="button" id="perm" ${perm !== 'default' ? 'disabled' : ''}>${perm === 'granted' ? '브라우저 알림 켜짐' : perm === 'denied' ? '브라우저 알림이 막혀 있어요 (브라우저 설정에서 허용)' : perm === 'unsupported' ? '이 브라우저는 알림을 지원하지 않아요' : '브라우저 알림 켜기'}</button>
     <label class="row"><input type="checkbox" id="sound" ${LS.get('yj_sound') === '1' ? 'checked' : ''}> 알림 소리</label><button class="btn" type="button" id="testnoti">알림 시험</button></div></section>
   <section class="panel"><h2>개인정보</h2><p>문의 보관 기간: <b>${S.data ? S.data.retention : 365}일</b>. 지나면 서버가 매일 아침 이름·연락처·메모를 지웁니다(계약·오픈 건은 자문 후 정한 기간까지 보관). 연락처는 목록에서 가려 보이고 '번호 보기'를 눌러야 열립니다.</p></section>
-  ${API.isLive() ? '' : `<section class="panel"><h2>예시 데이터</h2><p class="hint" style="margin:-6px 0 12px">가상 업체 3곳(솥담·잔뜩커피·바삭연구소)의 기록입니다. 시안 페이지에서 남긴 문의도 여기에 들어와요.</p><button class="btn" type="button" id="reseed">예시 데이터 처음부터 다시 만들기</button></section>`}`;
+  ${API.isLive() ? '' : `<section class="panel"><h2>예시 데이터</h2><p class="hint" style="margin:-6px 0 12px">가상 업체 7곳(솥담·잔뜩커피·고요서재·단정헤어·윤슬디테일링·등잔·바삭연구소)의 기록입니다. 시안 페이지에서 남긴 문의도 여기에 들어와요.</p><button class="btn" type="button" id="reseed">예시 데이터 처음부터 다시 만들기</button></section>`}`;
 }
 function bindSettings() {
   const pf = $('#pwf'); if (pf) bindPw(pf, () => toast('비밀번호를 바꿨어요', '다음 로그인부터 새 비밀번호를 쓰세요.'));
@@ -657,7 +657,7 @@ function render() {
   $('#demo').hidden = API.isLive();
   $('#mode').innerHTML = API.needsLogin() ? '<b>로그인 필요</b>아이디로 로그인하면 실제 문의가 보여요'
     : API.isLive() ? `<b>${esc(me ? me.name : '')}</b>${me && me.role === 'owner' ? '최고 관리자' : '업체 계정'} · <button class="linkbtn" type="button" id="logout">로그아웃</button>`
-    : '<b>예시 데이터</b>가상 업체 3곳 기록이에요';
+    : '<b>예시 데이터</b>가상 업체 7곳 기록이에요';
   const lo = $('#logout'); if (lo) lo.addEventListener('click', logout);
   if (API.needsLogin()) { $('#nav').innerHTML = ''; main.innerHTML = vGate(S.err ? errMsg({ message: S.err }) : ''); bindGate(); return; }
   if (me && me.temp) { $('#nav').innerHTML = ''; main.innerHTML = vTemp(); bindTemp(); return; }

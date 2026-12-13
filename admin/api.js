@@ -1,7 +1,7 @@
 /* 어드민 데이터 연결.
    - 실제 모드(기본): 아래 SERVER(구글 앱스 스크립트)에서 읽고 쓴다. 아이디·비밀번호로 로그인하기 전엔 로그인 화면만 보인다.
      로그인 표(토큰)와 내 정보는 sessionStorage 에만 둔다(창을 닫으면 지워짐).
-   - 예시 모드: 로그인 화면의 '예시 데이터로 보기'를 누르면(이 창을 닫을 때까지) 브라우저 안에 가상 업체 3곳의 예시 데이터를 만들어 쓴다.
+   - 예시 모드: 로그인 화면의 '예시 데이터로 보기'를 누르면(이 창을 닫을 때까지) 브라우저 안에 가상 업체 7곳의 예시 데이터를 만들어 쓴다.
      같은 브라우저에서 t.js 가 붙은 페이지(시안 등)에 남긴 방문·문의는 'yj_demo_inbox' 로 들어와 합쳐진다. */
 const API = (() => {
   const mem = {};
@@ -14,7 +14,7 @@ const API = (() => {
     get: k => { try { return sessionStorage.getItem(k); } catch (_) { return mem['s:' + k] ?? null; } },
     set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (_) { mem['s:' + k] = v; } }
   };
-  const DB = 'yj_demo_db_v2', INBOX = 'yj_demo_inbox';
+  const DB = 'yj_demo_db_v3', INBOX = 'yj_demo_inbox';
   const EV_TYPES = ['view', 'start', 'call', 'kakao'];
   const SRCS = ['ad', 'blog', 'search', 'sns', 'direct', 'etc'];
 
@@ -66,6 +66,14 @@ const API = (() => {
         checks: { disclosure: kday(now - 20 * D), direct1y: kday(now - 75 * D), consign: kday(now - 74 * D), privacy: kday(now - 74 * D), copyOk: kday(now - 70 * D) }, start: 75, base: 95, kws: ['솥밥 창업', '한식 프랜차이즈', '소자본 창업', '1인 창업', '10평 창업'] },
       { id: 'janttuk', name: '잔뜩커피', industry: '저가 커피', url: '../work/janttuk/index.html', hqName: '이*진 대표', hqPhone: '031-000-0000', notify: '', disclosureNo: '2024-0000000', disclosureChecked: kday(now - 120 * D), contractStart: kday(now - 50 * D), monthlyFee: 700000, status: 'active', memo: '예시 업체',
         checks: { disclosure: kday(now - 120 * D), direct1y: kday(now - 50 * D), consign: kday(now - 49 * D), privacy: '', copyOk: kday(now - 45 * D) }, start: 50, base: 70, kws: ['저가 커피 창업', '카페 창업 비용', '소형 카페 프랜차이즈', '테이크아웃 창업'] },
+      { id: 'goyo', name: '고요서재', industry: '무인 스터디카페', url: '../work/goyo/index.html', hqName: '박*연 이사', hqPhone: '02-000-0000', notify: 'hq-goyo@example.com', disclosureNo: '2025-0000000', disclosureChecked: kday(now - 35 * D), contractStart: kday(now - 60 * D), monthlyFee: 0, status: 'active', memo: '예시 업체',
+        checks: { disclosure: kday(now - 35 * D), direct1y: kday(now - 60 * D), consign: kday(now - 59 * D), privacy: kday(now - 59 * D), copyOk: kday(now - 55 * D) }, start: 60, base: 60, kws: ['스터디카페 창업', '무인 창업', '스터디카페 창업 비용', '부업 창업'] },
+      { id: 'danjeong', name: '단정헤어', industry: '미용실', url: '../work/danjeong/index.html', hqName: '이*아 원장', hqPhone: '032-000-0000', notify: 'hq-danjeong@example.com', disclosureNo: '2025-0000000', disclosureChecked: kday(now - 40 * D), contractStart: kday(now - 40 * D), monthlyFee: 0, status: 'active', memo: '예시 업체',
+        checks: { disclosure: kday(now - 40 * D), direct1y: kday(now - 40 * D), consign: kday(now - 39 * D), privacy: kday(now - 39 * D), copyOk: '' }, start: 40, base: 45, kws: ['미용실 창업', '미용실 프랜차이즈', '헤어샵 창업 비용'] },
+      { id: 'yunseul', name: '윤슬디테일링', industry: '디테일링 세차', url: '../work/yunseul/index.html', hqName: '최*민 팀장', hqPhone: '031-000-0000', notify: '', disclosureNo: '2024-0000000', disclosureChecked: kday(now - 90 * D), contractStart: kday(now - 30 * D), monthlyFee: 0, status: 'active', memo: '예시 업체',
+        checks: { disclosure: kday(now - 90 * D), direct1y: kday(now - 30 * D), consign: kday(now - 29 * D), privacy: '', copyOk: kday(now - 26 * D) }, start: 30, base: 30, kws: ['디테일링 창업', '세차장 창업', '광택 창업', '유리막 코팅 창업'] },
+      { id: 'deungjan', name: '등잔', industry: '꼬치구이 주점', url: '../work/deungjan/index.html', hqName: '정*호 대표', hqPhone: '02-000-0000', notify: 'hq-deungjan@example.com', disclosureNo: '', disclosureChecked: '', contractStart: kday(now - 12 * D), monthlyFee: 0, status: 'pilot', memo: '예시 업체 · 파일럿',
+        checks: { disclosure: '', direct1y: kday(now - 12 * D), consign: kday(now - 11 * D), privacy: '', copyOk: '' }, start: 12, base: 40, kws: ['주점 창업', '이자카야 창업', '꼬치집 창업', '술집 프랜차이즈'] },
       { id: 'basak', name: '바삭연구소', industry: '치킨', url: 'https://example.com/basak', hqName: '박*수 팀장', hqPhone: '051-000-0000', notify: '', disclosureNo: '', disclosureChecked: '', contractStart: kday(now - 20 * D), monthlyFee: 500000, status: 'pilot', memo: '예시 업체 · 파일럿',
         checks: { disclosure: '', direct1y: '', consign: kday(now - 19 * D), privacy: '', copyOk: '' }, start: 20, base: 35, kws: ['치킨 창업', '배달 치킨 프랜차이즈', '소자본 치킨집'] }
     ];
