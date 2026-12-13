@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>브랜드리움 | 가맹모집 페이지 제작과 문의 연결</title>
 <meta name="claude:search" content="가맹점 1~20곳 프랜차이즈 본사를 위한 가맹모집 페이지 제작 회사의 소개 사이트입니다. 가는 선으로 그린 가게 거리에 불이 하나씩 켜지는 첫 화면, 한식·저가커피 가맹 안내 페이지 예시 두 개, 매주 보고하는 여섯 가지 숫자, 광고에 쓰지 않는 말, 예·아니오로 답하는 10문항 가맹 페이지 점검표, 비용 구조, 자주 묻는 질문, 3단계 무료 진단 신청서가 있습니다. 흰 바탕에 깊은 청록과 아쿠아색을 쓴 차분한 고급 대행사 홈페이지입니다.">
-<meta name="description" content="가맹점 1~20곳 본사를 위한 가맹모집 페이지 제작. 창업비용을 먼저 보여 주는 페이지, 네이버 검색광고 세팅, 문의 알림과 기록, 새 가맹점 오픈 홍보.">
+<meta name="description" content="가맹점 1~20곳 본사를 위한 가맹모집 페이지 제작. 창업비용을 먼저 보여 주는 페이지, 네이버 검색광고 세팅, 문의 알림과 기록, 신규 가맹점 광고 지원.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0f3a40">
@@ -75,8 +75,6 @@ h3{font-size:clamp(19px,1.7vw,22px);line-height:1.4;letter-spacing:-.02em;font-w
 .hero h1{font-size:clamp(40px,6.3vw,88px);line-height:1.12;letter-spacing:-.04em}
 .hside .lead{font-size:17.5px}
 .ctas{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:28px}
-.note{display:flex;align-items:center;gap:10px;margin-top:22px;font-size:14px;color:var(--ink2)}
-.note::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--aqua);box-shadow:0 0 0 4px rgb(133 206 209 / .3)}
 .street{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(10px,2.2vw,36px);margin-top:clamp(48px,6vw,84px);align-items:end;border-bottom:1px solid var(--ink)}
 .fac svg{width:100%;height:auto;overflow:visible}
 .ln *{stroke-dasharray:1;stroke-dashoffset:1}
@@ -111,8 +109,6 @@ h3{font-size:clamp(19px,1.7vw,22px);line-height:1.4;letter-spacing:-.02em;font-w
 .steps li::after{content:counter(s);position:absolute;top:12px;left:0;font:500 13px/1 var(--serif);color:var(--aqua-t)}
 .steps h3{margin-bottom:12px}
 .steps p{font-size:15.5px;color:var(--ink2)}
-.who{margin-top:56px;font-size:15px;color:var(--ink2);display:flex;gap:14px;align-items:baseline}
-.who::before{content:"";flex:none;width:28px;height:1px;background:var(--sage);transform:translateY(-4px)}
 
 /* 작업 예시 */
 .chead{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px clamp(36px,7vw,120px);align-items:end}
@@ -329,7 +325,6 @@ legend small{font:400 14px var(--sans);color:var(--ink2)}
       <div class="hside">
         <p class="lead">예비 창업자가 믿고 문의할 수 있는 가맹모집 페이지를 만들고, 들어온 문의는 본사에 바로 연결합니다. 어느 광고에서 온 문의인지도 함께 기록합니다.</p>
         <div class="ctas"><a class="btn" href="#apply">무료 진단 신청</a><a class="tlink" href="#work">하는 일 보기</a></div>
-        <p class="note">광고비는 본사가 네이버에 직접 냅니다</p>
       </div>
     </div>
     <div class="street" id="street" role="img" aria-label="같은 브랜드 가게가 나란히 선 거리를 가는 선으로 그린 그림. 앞쪽 가게들은 창에 불이 켜져 있고, 마지막 가게는 다음 지점 표가 걸린 채 불이 꺼져 있습니다."></div>
@@ -354,11 +349,10 @@ legend small{font:400 14px var(--sans);color:var(--ink2)}
     <p class="lead">광고에서 문의, 상담, 계약까지 한 화면에 기록하므로 어떤 광고가 계약으로 이어졌는지 알 수 있습니다.</p>
     <ol class="steps">
       <li><h3>가맹모집 페이지</h3><p>창업비용표, 매출 근거, 개설 절차, 상담 신청을 한 페이지에 담습니다. 휴대폰 화면을 기준으로 만듭니다.</p></li>
-      <li><h3>네이버 검색광고 세팅</h3><p>키워드와 광고 문구를 정해 본사 명의 계정에 세팅합니다. 광고비는 본사가 직접 내고, 키워드마다 문의가 몇 건 왔는지는 저희가 보여 드립니다.</p></li>
+      <li><h3>네이버 검색광고 세팅</h3><p>키워드와 광고 문구를 정해 본사 계정에 세팅하고, 키워드마다 문의가 몇 건 왔는지 보여 드립니다.</p></li>
       <li><h3>문의 알림과 기록</h3><p>문의가 오면 본사 담당자에게 바로 알림이 갑니다. 상담 결과는 관리 화면에 남깁니다.</p></li>
-      <li><h3>새 가맹점 오픈 홍보</h3><p>새 가맹점이 문을 열 때 네이버 플레이스, 블로그, 체험단으로 첫 손님을 모읍니다. 가맹점이 원할 때만 진행합니다.</p></li>
+      <li><h3>신규 가맹점 광고 지원</h3><p>새 가맹점이 문을 열 때마다 네이버 플레이스, 블로그, 체험단으로 첫 손님을 모읍니다.</p></li>
     </ol>
-    <p class="who">상담, 정보공개서 제공, 가맹 계약은 본사가 직접 합니다. 저희는 가맹비나 보증금을 받지 않습니다.</p>
   </div>
 </section>
 
@@ -386,7 +380,6 @@ legend small{font:400 14px var(--sans);color:var(--ink2)}
         </div>
       </article>
     </div>
-    <p class="fine">두 브랜드는 가상이며, 페이지 안의 숫자와 이름은 모두 예시입니다.</p>
   </div>
 </section>
 
@@ -405,7 +398,6 @@ legend small{font:400 14px var(--sans);color:var(--ink2)}
         <li style="--k:4;--w:15%"><b>계약</b><i></i><small>가맹 계약을 맺은 사람</small></li>
         <li style="--k:5;--w:9%"><b>오픈</b><i></i><small>문을 연 가맹점</small></li>
       </ul>
-      <p class="fine">막대 길이는 예시입니다.</p>
     </div>
   </div>
 </section>
@@ -449,7 +441,7 @@ legend small{font:400 14px var(--sans);color:var(--ink2)}
   <div class="wrap chk">
     <div class="chk-head">
       <h2 id="h-check">가맹 안내 페이지<br>10문항 점검표</h2>
-      <p class="lead">예, 아니오만 고르면 됩니다. 답은 이 화면에만 남고, 무료 진단을 신청할 때만 결과가 함께 전달됩니다.</p>
+      <p class="lead">예, 아니오만 고르면 됩니다. 결과는 무료 진단을 신청할 때만 함께 보냅니다.</p>
     </div>
     <ol class="qs" id="qs" aria-label="가맹 안내 페이지 점검 문항"></ol>
     <div class="result" aria-live="polite">
@@ -476,13 +468,12 @@ legend small{font:400 14px var(--sans);color:var(--ink2)}
       </ul>
     </div>
     <div>
-      <h2>비용은 세 가지입니다.</h2>
+      <h2>비용은 두 가지입니다.</h2>
       <ul class="price">
         <li><b>페이지 제작비</b><em>한 번</em><span>모집 페이지, 개인정보 처리방침, 관리 화면 연결까지 포함합니다.</span></li>
-        <li><b>성과 보수</b><em>계약될 때만</em><span>가맹 계약이 맺어지면 냅니다. 넣을지와 금액은 상담 때 정합니다.</span></li>
-        <li><b>오픈 홍보</b><em>원할 때만</em><span>새 가맹점이 원할 때만 진행합니다.</span></li>
+        <li><b>신규 가맹점 광고 지원</b><em>광고비 지원</em><span>전 지점 광고 계약으로, 새 가맹점마다 정상가보다 낮은 광고비로 진행합니다.</span></li>
       </ul>
-      <p class="fine">금액은 무료 진단 뒤 견적서로 드립니다. 광고비는 본사가 네이버에 직접 냅니다.</p>
+      <p class="fine">금액은 무료 진단 뒤 견적서로 드립니다.</p>
     </div>
   </div>
 </section>
@@ -492,7 +483,6 @@ legend small{font:400 14px var(--sans);color:var(--ink2)}
     <h2 id="h-faq">자주 묻는 질문</h2>
     <div class="faq">
       <details><summary>시작하려면 어떤 자료가 필요한가요?</summary><p>정보공개서, 평수별 개설비용 표, 가맹점이 매달 내는 돈, 상담 연락처, 회사 정보가 오면 바로 만들기 시작합니다. 사진과 로고는 만드는 동안 보내 주셔도 됩니다. 전체 목록은 <a href="request.html">자료 요청서</a>에 있습니다.</p></details>
-      <details><summary>광고비는 누가 내나요?</summary><p>본사 명의 네이버 광고 계정에서 본사가 직접 냅니다. 저희는 광고비를 받거나 맡아 두지 않아서, 쓴 금액은 본사가 네이버에서 언제든 확인할 수 있습니다.</p></details>
       <details><summary>검색 상위노출을 보장하나요?</summary><p>아니요. 순위는 네이버가 정합니다. 대신 키워드마다 클릭과 문의 수, 문의 1건당 광고비를 관리 화면에서 보여 드립니다.</p></details>
       <details><summary>정보공개서가 아직 없는데 맡길 수 있나요?</summary><p>정보공개서를 등록하기 전에는 가맹점 모집 광고를 할 수 없습니다. 등록을 도와줄 가맹거래사를 소개해 드리고, 등록이 끝나면 시작합니다.</p></details>
       <details><summary>이미 홈페이지가 있으면요?</summary><p>지금 페이지에 코드 한 줄을 붙이면 문의가 어느 광고에서 왔는지 볼 수 있습니다. 빠진 내용은 무료 진단 때 알려 드립니다.</p></details>
@@ -530,7 +520,7 @@ legend small{font:400 14px var(--sans);color:var(--ink2)}
         <fieldset><legend>어떤 도움이 필요하세요? <small>여러 개 골라도 됩니다</small></legend><div class="opts">
           <input type="checkbox" name="svc" id="sv0" value="모집 페이지"><label for="sv0">가맹모집 페이지</label>
           <input type="checkbox" name="svc" id="sv1" value="네이버 검색광고 세팅"><label for="sv1">네이버 검색광고 세팅</label>
-          <input type="checkbox" name="svc" id="sv2" value="오픈 마케팅"><label for="sv2">새 가맹점 오픈 홍보</label>
+          <input type="checkbox" name="svc" id="sv2" value="신규 가맹점 광고"><label for="sv2">신규 가맹점 광고 지원</label>
           <input type="checkbox" name="svc" id="sv3" value="상담 후 결정"><label for="sv3">상담하고 정할게요</label></div></fieldset>
         <p class="err" id="e2" role="alert"></p>
         <div class="nav"><button class="btn line" type="button" data-next="1">이전</button><button class="btn" type="button" data-next="3">다음</button></div>
